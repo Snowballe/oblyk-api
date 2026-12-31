@@ -19,9 +19,13 @@ module Api
       end
 
       # Set current organization by http api access token
+      # A pending organization has no token: a missing header must not match it
       def set_current_organization
-        Organization.current = Rails.cache.fetch("#{request.headers['HttpApiAccessToken']}/organization_cache", expires_in: 10.minutes) do
-          Organization.find_by! api_access_token: request.headers["HttpApiAccessToken"]
+        api_access_token = request.headers["HttpApiAccessToken"]
+        return forbidden if api_access_token.blank?
+
+        Organization.current = Rails.cache.fetch("#{api_access_token}/organization_cache", expires_in: 10.minutes) do
+          Organization.find_by! api_access_token: api_access_token
         end
       rescue StandardError
         forbidden

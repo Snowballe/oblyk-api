@@ -5,11 +5,9 @@ class Organization < ApplicationRecord
   include Slugable
   include Emailable
 
-  has_secure_token :api_access_token
-
   mattr_accessor :current, instance_accessor: false
 
-  has_many :organization_users
+  has_many :organization_users, dependent: :destroy
   has_many :users, through: :organization_users
 
   API_USAGE_LIST = %w[study personal commercial institutional ecosystem].freeze
@@ -21,12 +19,31 @@ class Organization < ApplicationRecord
 
   after_create :send_email_notification
 
+  # A new organization has no API access token until a super admin approves it
+  scope :pending, -> { where(api_access_token: nil) }
+
   def app_path
     "/organizations/#{id}/#{slug_name}"
   end
 
+  def approved?
+    api_access_token.present?
+  end
+
+  def approve!
+    return if approved?
+
+    update!(api_access_token: self.class.generate_unique_secure_token)
+  end
+
   def refresh_api_access_token!
-    regenerate_api_access_token
+    return false unless approved?
+
+    update!(api_access_token: self.class.generate_unique_secure_token)
+  end
+
+  def app_path_with_domain
+    "#{ENV.fetch('OBLYK_APP_URL', nil)}#{app_path}"
   end
 
   def summary_to_json
@@ -36,6 +53,7 @@ class Organization < ApplicationRecord
       app_path: app_path,
       slug_name: slug_name,
       api_usage_type: api_usage_type,
+      approved: approved?,
       phone: phone,
       email: email,
       address: address,

@@ -80,6 +80,8 @@ en:
     organization:
       new_organization:
         title: "[admin] New organization %{organization_id}"
+      approved_organization:
+        title: "%{name}: your organization is approved"
   code_country:
     be: 'Belgium'
     br: 'Brazil'

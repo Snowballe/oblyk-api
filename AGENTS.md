@@ -201,6 +201,7 @@ end
 ```ruby
 # Organization API key
 org = Organization.create!(name: "Dev", email: "dev@example.com", api_usage_type: "personal")
+org.approve! # a new organization has no token until it is approved
 org.api_access_token
 
 # User JWT

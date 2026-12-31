@@ -51,6 +51,7 @@ End create your organization
 ```ruby
 my_organization = Organization.new name: 'My Awesome Organization', email: 'my@email.com', api_usage_type: 'personal'
 my_organization.save
+my_organization.approve! # a new organization has no token until it is approved
 my_organization.api_access_token
 # => vvPpFZhg...
 # You can use this token in HttpApiAccessToken header

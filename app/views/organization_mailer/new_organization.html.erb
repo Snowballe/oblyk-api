@@ -16,3 +16,7 @@
     <td><%= @email %></td>
   </tr>
 </table>
+
+<p>
+  À valider ou refuser sur <a href="<%= ENV.fetch('OBLYK_APP_URL', nil) %>/organization-administrations"><%= ENV.fetch('OBLYK_APP_URL', nil) %>/organization-administrations</a>
+</p>

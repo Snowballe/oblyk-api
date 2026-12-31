@@ -10,3 +10,10 @@ public_orga:
   api_access_token: parc-des-calanques-api-access-token
   api_usage_type: institutional
   email: parce-des-calanques@mail.fr
+
+# Waiting for a super admin approval: no api access token yet
+pending_orga:
+  name: Club de grimpe en attente
+  api_usage_type: personal
+  email: club-en-attente@mail.org
+  slug_name: club-de-grimpe-en-attente

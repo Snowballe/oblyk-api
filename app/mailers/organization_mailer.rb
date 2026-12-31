@@ -13,4 +13,14 @@ class OrganizationMailer < ApplicationMailer
       mail(to: ENV.fetch("SMTP_USER_NAME", nil), subject: t("mailer.organization.new_organization.title", organization_id: @organization_id))
     end
   end
+
+  def approved_organization
+    @organization = params[:organization]
+    subject = t("mailer.organization.approved_organization.title", name: @organization.name)
+    if use_send_in_blue?
+      send_with_send_in_blue(@organization.email, subject, "organization_mailer/approved_organization")
+    else
+      mail(to: @organization.email, subject: subject)
+    end
+  end
 end

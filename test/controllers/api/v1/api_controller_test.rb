@@ -10,6 +10,20 @@ module Api
         @headers = api_access_token_headers
       end
 
+      test "request without api access token is forbidden, even with a pending organization" do
+        assert_nil organizations(:pending_orga).api_access_token
+
+        get api_v1_crags_url, headers: { "Content-Type" => "application/json" }
+
+        assert_response :forbidden
+      end
+
+      test "request with a blank api access token is forbidden" do
+        get api_v1_crags_url, headers: { "HttpApiAccessToken" => "", "Content-Type" => "application/json" }
+
+        assert_response :forbidden
+      end
+
       test "public request without authorization does not set current user id" do
         user_ids = get_crags_and_track_current_user_id(@headers)
 

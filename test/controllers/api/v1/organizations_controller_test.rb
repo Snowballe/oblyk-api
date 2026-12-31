@@ -60,6 +60,8 @@ module Api
         new_orga = Organization.find(json_response["id"])
 
         assert_includes new_orga.users, @user
+        assert_not new_orga.approved?
+        assert_not json_response["approved"]
       end
 
       test "should update my organization" do
@@ -123,6 +125,15 @@ module Api
         json_response = response.parsed_body
 
         assert_equal @organization.api_access_token, json_response["api_access_token"]
+      end
+
+      test "should not refresh the api access token of a pending organization" do
+        pending = organizations(:pending_orga)
+        put refresh_api_access_token_api_v1_organization_url(pending), headers: @other_headers
+
+        assert_response :forbidden
+        assert_equal "organization_not_approved", response.parsed_body["code_error"]
+        assert_nil pending.reload.api_access_token
       end
 
       test "should not access any action if not logged in" do

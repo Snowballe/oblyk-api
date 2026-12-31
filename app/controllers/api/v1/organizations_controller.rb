@@ -31,8 +31,11 @@ module Api
       end
 
       def refresh_api_access_token
-        @organization.refresh_api_access_token!
-        render json: { api_access_token: @organization.api_access_token }, status: :ok
+        if @organization.refresh_api_access_token!
+          render json: { api_access_token: @organization.api_access_token }, status: :ok
+        else
+          render json: { error: "Organization is waiting for approval", code_error: "organization_not_approved" }, status: :forbidden
+        end
       end
 
       def update

@@ -440,6 +440,11 @@ Rails.application.routes.draw do
       resources :gym_label_fonts, only: %i[index]
       resources :gym_roles, only: %i[index]
       resources :color_systems, only: %i[index show create]
+      resources :organization_administrations, only: %i[] do
+        get :requested, on: :collection
+        put :accept_request, on: :collection
+        delete :delete_request, on: :collection
+      end
       resources :gym_administrations, only: %i[] do
         get :assigned, on: :collection
         get :requested, on: :collection
